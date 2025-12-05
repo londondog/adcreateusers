@@ -1,0 +1,170 @@
+═══════════════════════════════════════════════════════════════════════════════
+  CHANGE HEALTHCARE CARDIOLOGY - AD AUTOMATION PACKAGE
+  Quick Start Instructions
+═══════════════════════════════════════════════════════════════════════════════
+
+PACKAGE CONTENTS:
+-----------------
+1. Create-CHC-AD-Objects.ps1     - Main automation script (creates users/groups)
+2. Validate-CHC-AD-Setup.ps1     - Validation script (checks setup)
+3. Rollback-CHC-AD-Setup.ps1     - Rollback script (removes objects if needed)
+4. CHC-AD-Setup-QuickReference.xlsx - Excel quick reference guide
+5. README.md                     - Comprehensive documentation
+6. SETUP-INSTRUCTIONS.txt        - This file
+
+
+PREREQUISITES:
+--------------
+✓ Windows Server with Active Directory Domain Services
+✓ PowerShell 5.1 or later
+✓ Active Directory PowerShell module installed
+✓ Domain Admin privileges
+✓ OU created for CHC objects (e.g., OU=CHC,DC=hospital,DC=local)
+
+
+QUICK START (3 STEPS):
+----------------------
+
+STEP 1: CREATE AD OBJECTS
+--------------------------
+Open PowerShell as Administrator and run:
+
+    .\Create-CHC-AD-Objects.ps1 -OUPath "OU=CHC,DC=hospital,DC=local" -ExportPasswords
+
+This will:
+• Create 18 AD users
+• Create 14 AD groups  
+• Configure all group memberships
+• Generate secure passwords
+• Export passwords to CSV file
+
+
+STEP 2: VALIDATE SETUP
+-----------------------
+    .\Validate-CHC-AD-Setup.ps1 -OUPath "OU=CHC,DC=hospital,DC=local"
+
+This will verify:
+• All users were created
+• All groups were created
+• All group memberships are correct
+• All accounts have PasswordNeverExpires = TRUE
+
+
+STEP 3: POST-CONFIGURATION
+---------------------------
+Complete these manual steps (see checklist in Excel file):
+
+□ Enable Kerberos AES encryption for: CHCcrn, CHCsqlservice, CHCsqlagent
+□ Add CHC_Admins_Group to Local Administrators on all CHC servers/workstations
+□ Add CHC_Users_Group to Local Users on all CHC workstations
+□ Add CHC_Web_Group to Local Users on web servers
+□ Remove Domain Users from Local Users group on CHC systems
+□ Configure GPO for CHCcrn (Log on as batch job, service, impersonate client)
+□ Configure GPO for CHCStation (Log on as a service)
+□ Grant SQL SYSADMIN role to CHC_DBA_Group
+□ Configure SQL Server service to run as CHCsqlservice
+□ Configure SQL Server Agent to run as CHCsqlagent
+□ Store all passwords in secure vault
+□ Delete password export CSV file after importing to vault
+
+
+OBJECTS CREATED:
+----------------
+
+18 AD USERS:
+• CHCservice - Background services & installations
+• CHCadmin - Remote connections for CHC personnel
+• CHCsetup - Installations in hardened systems
+• CHCel - ELI Link SQL user
+• CHChemo - Hemo station logins
+• CHCsqlSyncTableUser - Database hardening
+• CHCDpool - IIS Cardiology Web app pool
+• CHCRpool - IIS MCREPORTING app pool
+• CHCuser - Client station logins
+• Cogadmin - Analytics administrator
+• CHCcrn - IBM Cognos 11 service
+• CHCsqlservice - SQL Server service
+• CHCsqlagent - SQL Server Agent service
+• CHCsqladmin - SQL administrator
+• CHCsqlproxy - SQL file housekeeping proxy
+• CHCStation - Product configuration (CHC 15.1+)
+• CHCSSH - SSH tunnel (CHC 15.1 SP1+)
+• CHCPOU - SSH tunnel (CHC 15.1 SP1+)
+
+14 AD GROUPS:
+• CHC_Admins_Group - Service accounts with admin rights
+• CHC_Users_Group - User accounts
+• CHC_Web_Group - IIS application pool accounts
+• CHC_Hemo_Group - Hemo users
+• CHC_SRC_QueryUsers_Group - Analytics query users
+• CHC_SRC_SimpleUsers_Group - Analytics simple users
+• CHC_SRC_Administrators_Group - Analytics administrators
+• CHC_LogonAsService_Group - Service logon permissions
+• CHC_DBA_Group - SQL accounts with sysadmin
+• CHC_MMC_RDS_Group - MMC over RDS solution
+• CHC_SQLServerFileHouseKeepingProxy_Group - SQL proxy accounts
+• CHC_SyncTables_Group - SQL sync table accounts
+• CHC_Security_Group - identityclients.json permissions (CHC 14.2+)
+• CHCWebApi - EMR user authentication (CHC 14.2+)
+
+
+IMPORTANT PASSWORD RULES:
+--------------------------
+⚠ All accounts require PasswordNeverExpires = TRUE
+⚠ Prohibited password characters: & " ' | ~ ` ^ < = @
+⚠ CHCsqlproxy password MUST NOT contain = (equal sign)
+
+
+ADVANCED USAGE:
+---------------
+
+Test run (see what would be created):
+    Get-Help .\Create-CHC-AD-Objects.ps1 -Examples
+
+Rollback (remove all created objects):
+    .\Rollback-CHC-AD-Setup.ps1 -OUPath "OU=CHC,DC=hospital,DC=local" -WhatIf
+    .\Rollback-CHC-AD-Setup.ps1 -OUPath "OU=CHC,DC=hospital,DC=local" -Force
+
+Custom password length:
+    .\Create-CHC-AD-Objects.ps1 -OUPath "..." -PasswordLength 20 -ExportPasswords
+
+
+TROUBLESHOOTING:
+----------------
+
+Problem: "Cannot find OU Path"
+Solution: Verify OU exists: Get-ADOrganizationalUnit -Filter * | Select Name
+
+Problem: "Access Denied"
+Solution: Run PowerShell as Administrator with Domain Admin rights
+
+Problem: "Module not found"
+Solution: Install-WindowsFeature RSAT-AD-PowerShell
+
+Problem: "User already exists"
+Solution: Script will skip existing users - use validation script to check
+
+Problem: Validation failures
+Solution: Re-run creation script or manually fix using Active Directory Users and Computers
+
+
+SECURITY BEST PRACTICES:
+-------------------------
+1. Test in non-production environment first
+2. Store passwords in enterprise password vault
+3. Delete password CSV file after import
+4. Never email passwords
+5. Enable audit logging for privileged accounts
+6. Document all changes
+
+
+SUPPORT:
+--------
+For detailed documentation, see README.md
+For quick reference, see CHC-AD-Setup-QuickReference.xlsx
+For original requirements, see Product_Specs_and_Requirements_Workbook.xlsx
+
+
+═══════════════════════════════════════════════════════════════════════════════
+Questions? Refer to README.md for comprehensive documentation
+═══════════════════════════════════════════════════════════════════════════════
